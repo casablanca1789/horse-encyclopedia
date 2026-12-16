@@ -1,0 +1,16 @@
+{
+  "name": "競走馬図鑑",
+  "short_name": "競走馬図鑑",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#101814",
+  "theme_color": "#17251f",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
