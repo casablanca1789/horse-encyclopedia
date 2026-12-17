@@ -6,10 +6,10 @@
 <meta name="theme-color" content="#17251f">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="競走馬図鑑">
+<meta name="apple-mobile-web-app-title" content="21世代競走馬図鑑">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<title>競走馬図鑑</title>
+<title>21世代競走馬図鑑</title>
 <style>
 :root{color-scheme:dark;--bg:#101814;--panel:#1b2821;--panel2:#24342b;--line:#3a4b40;--text:#f2f4ee;--muted:#a9b8ac;--gold:#d8b66a;--green:#4b9874;--red:#cf8177}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN",Meiryo,sans-serif}
@@ -62,6 +62,7 @@ footer{position:fixed;bottom:0;left:0;right:0;padding:10px 14px calc(10px + env(
 <label>写真（任意）</label><input id="photo" type="file" accept="image/*"><img id="photoPreview" class="photo-preview hidden">
 </div>
 <div class="card"><h3>馬場適性</h3><div id="surfaceFields" class="grid"></div></div>
+<div class="card"><h3>脚質適性</h3><div id="styleFields" class="grid"></div></div>
 <div class="card">
 <h3>距離適性</h3><p class="muted">距離区間ごとにランクを設定。複数の区間を追加できます。</p>
 <div class="grid">
@@ -83,6 +84,7 @@ footer{position:fixed;bottom:0;left:0;right:0;padding:10px 14px calc(10px + env(
 <script>
 const grades=["SS","S","A","B","C","D","E","F","G"];
 const surfaces=["芝","ダート","ポリトラック","AW"];
+const runningStyles=["逃げ","先行","差し","追込"];
 const abilities=["スピード","スタミナ","パワー","ガッツ","スマート"];
 const rankValue={"SS":9,"S":8,"A":7,"B":6,"C":5,"D":4,"E":3,"F":2,"G":1};
 let horses=JSON.parse(localStorage.getItem("horseBook")||"[]"), ranges=[], photoData="", editing=null;
@@ -90,6 +92,7 @@ const $=id=>document.getElementById(id);
 function gradeOptions(value="A"){return grades.map(g=>`<option ${g===value?"selected":""}>${g}</option>`).join("")}
 function selectField(key,value="A"){return `<div class="field"><label>${key}</label><select data-rating="${key}">${gradeOptions(value)}</select></div>`}
 $("surfaceFields").innerHTML=surfaces.map(k=>selectField(k)).join("");
+$("styleFields").innerHTML=runningStyles.map(k=>selectField(k)).join("");
 $("abilityFields").innerHTML=abilities.map(k=>`<div class="stat"><span>${k}</span><select data-rating="${k}">${gradeOptions()}</select><b class="rank">—</b></div>`).join("");
 $("rangeGrade").innerHTML=gradeOptions();
 function ratingsFromForm(){let o={};document.querySelectorAll("[data-rating]").forEach(s=>o[s.dataset.rating]=s.value);return o}
