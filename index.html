@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#17251f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="競走馬図鑑">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>競走馬図鑑</title>
+<style>
+:root{color-scheme:dark;--bg:#101814;--panel:#1b2821;--panel2:#24342b;--line:#3a4b40;--text:#f2f4ee;--muted:#a9b8ac;--gold:#d8b66a;--green:#4b9874;--red:#cf8177}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN",Meiryo,sans-serif}
+header{padding:calc(16px + env(safe-area-inset-top)) 18px 14px;background:#17251f;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.brand{font-family:Georgia,serif;letter-spacing:.13em;font-size:19px;color:var(--gold)}.sub{font-size:11px;color:var(--muted);letter-spacing:.18em}
+main{max-width:760px;margin:auto;padding:16px 14px 100px}.tabs{display:flex;gap:8px;margin-bottom:16px}.tabs button{flex:1}
+button,.btn{border:1px solid var(--line);border-radius:11px;padding:11px 13px;background:var(--panel2);color:var(--text);font-size:14px;font-weight:650}
+button.primary{background:var(--gold);color:#182019;border-color:var(--gold)}button.ghost{background:transparent}button.danger{color:#f0aaa0}
+h2{font-size:18px;margin:18px 0 10px}h3{font-size:14px;margin:0 0 10px;color:var(--gold)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;margin:10px 0}
+label{display:block;color:var(--muted);font-size:12px;margin:0 0 5px}
+input,select{width:100%;background:#101a14;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:11px;font-size:15px;min-width:0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.field{margin-bottom:11px}
+.row{display:flex;align-items:center;gap:9px}.row>*{flex:1}.between{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.muted{color:var(--muted);font-size:12px}.horse-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.horse-tile{padding:0;overflow:hidden;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:14px}
+.horse-tile img{width:100%;height:118px;object-fit:cover;background:#26352c;display:block}.horse-tile .tile-info{padding:10px}.horse-tile strong{display:block;font-size:15px}.rank{color:var(--gold);font-weight:800}
+.photo-preview{width:100%;max-height:210px;object-fit:cover;border-radius:10px;margin-top:8px}
+.range-row{display:grid;grid-template-columns:1fr 1fr 80px 40px;gap:6px;align-items:end;margin:8px 0}
+.range-row button{padding:9px 5px}.distance-chart{display:flex;gap:2px;min-height:44px;margin:10px 0 4px;overflow:hidden}
+.segment{min-width:28px;display:flex;flex-direction:column;justify-content:center;align-items:center;background:#397b5e;border-radius:5px;color:white;font-size:11px;font-weight:750;overflow:hidden}
+.segment span{font-size:9px;font-weight:500;white-space:nowrap}.axis{display:flex;justify-content:space-between;color:var(--muted);font-size:10px}
+.stat{display:grid;grid-template-columns:88px 1fr 38px;align-items:center;gap:8px;margin:8px 0}.bar{height:9px;background:#101a14;border-radius:10px;overflow:hidden}.bar i{display:block;height:100%;background:var(--gold)}
+.pill{display:inline-block;border:1px solid var(--line);border-radius:20px;padding:3px 9px;color:var(--muted);font-size:12px;margin-right:5px}
+.empty{text-align:center;padding:35px 12px;color:var(--muted)}.hidden{display:none!important}
+.detail-photo{width:100%;max-height:260px;object-fit:cover;border-radius:12px;background:#26352c}
+footer{position:fixed;bottom:0;left:0;right:0;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:#17251fee;border-top:1px solid var(--line);text-align:center;color:var(--muted);font-size:11px}
+@media(min-width:600px){main{padding-top:22px}.horse-tile img{height:160px}}
+</style>
+</head>
+<body>
+<header><div class="brand">HORSE ENCYCLOPEDIA</div><div class="sub">RACEHORSE DATABASE</div></header>
+<main>
+<div class="tabs"><button id="tabBook" class="primary">図鑑・一覧</button><button id="tabAdd">＋ 馬を登録</button></div>
+<section id="bookView">
+<div class="between"><h2>登録馬一覧</h2><span id="count" class="muted">0頭</span></div>
+<input id="search" placeholder="馬名で検索…" style="margin-bottom:12px">
+<div id="horseList" class="horse-list"></div>
+<div id="empty" class="empty">まだ馬が登録されていません。<br>「馬を登録」から追加できます。</div>
+</section>
+<section id="formView" class="hidden">
+<h2 id="formHeading">新しい競走馬を登録</h2>
+<div class="card">
+<h3>基本情報</h3>
+<div class="field"><label>馬名</label><input id="name" placeholder="例：サンプルホース"></div>
+<div class="grid">
+<div class="field"><label>性別</label><select id="sex"><option>牡</option><option>牝</option><option>せん</option></select></div>
+<div class="field"><label>毛色</label><select id="coat"><option>鹿毛</option><option>黒鹿毛</option><option>青鹿毛</option><option>青毛</option><option>栗毛</option><option>栃栗毛</option><option>芦毛</option><option>白毛</option><option>その他</option></select></div>
+</div>
+<label>写真（任意）</label><input id="photo" type="file" accept="image/*"><img id="photoPreview" class="photo-preview hidden">
+</div>
+<div class="card"><h3>馬場適性</h3><div id="surfaceFields" class="grid"></div></div>
+<div class="card">
+<h3>距離適性</h3><p class="muted">距離区間ごとにランクを設定。複数の区間を追加できます。</p>
+<div class="grid">
+<div class="field"><label>開始距離 (m)</label><input id="rangeFrom" type="number" value="1200"></div>
+<div class="field"><label>終了距離 (m)</label><input id="rangeTo" type="number" value="1600"></div>
+</div>
+<div class="field"><label>ランク</label><select id="rangeGrade"></select></div>
+<button id="addRange" class="primary" style="width:100%">＋ 区間を追加</button>
+<div id="rangeList"></div>
+<div class="muted" style="margin-top:12px">距離適性図（800〜4000m）</div>
+<div id="distanceChart" class="distance-chart"></div><div class="axis"><span>800m</span><span>1600m</span><span>2400m</span><span>3200m</span><span>4000m</span></div>
+</div>
+<div class="card"><h3>能力値</h3><div id="abilityFields"></div></div>
+<div class="row"><button id="cancelForm" class="ghost">戻る</button><button id="saveHorse" class="primary">図鑑に保存</button></div>
+</section>
+<section id="detailView" class="hidden"></section>
+</main>
+<footer>データはこの端末のブラウザ内に保存されます</footer>
+<script>
+const grades=["SS","S","A","B","C","D","E","F","G"];
+const surfaces=["芝","ダート","ポリトラック","AW"];
+const abilities=["スピード","スタミナ","パワー","ガッツ","スマート"];
+const rankValue={"SS":9,"S":8,"A":7,"B":6,"C":5,"D":4,"E":3,"F":2,"G":1};
+let horses=JSON.parse(localStorage.getItem("horseBook")||"[]"), ranges=[], photoData="", editing=null;
+const $=id=>document.getElementById(id);
+function gradeOptions(value="A"){return grades.map(g=>`<option ${g===value?"selected":""}>${g}</option>`).join("")}
+function selectField(key,value="A"){return `<div class="field"><label>${key}</label><select data-rating="${key}">${gradeOptions(value)}</select></div>`}
+$("surfaceFields").innerHTML=surfaces.map(k=>selectField(k)).join("");
+$("abilityFields").innerHTML=abilities.map(k=>`<div class="stat"><span>${k}</span><select data-rating="${k}">${gradeOptions()}</select><b class="rank">—</b></div>`).join("");
+$("rangeGrade").innerHTML=gradeOptions();
+function ratingsFromForm(){let o={};document.querySelectorAll("[data-rating]").forEach(s=>o[s.dataset.rating]=s.value);return o}
+function setRatings(o={}){document.querySelectorAll("[data-rating]").forEach(s=>{s.value=o[s.dataset.rating]||"A"})}
+function persist(){localStorage.setItem("horseBook",JSON.stringify(horses))}
+function show(which){["bookView","formView","detailView"].forEach(id=>$(id).classList.toggle("hidden",id!==which));$("tabBook").classList.toggle("primary",which==="bookView"||which==="detailView");$("tabAdd").classList.toggle("primary",which==="formView")}
+function renderList(){let q=$("search").value.toLowerCase();$("count").textContent=horses.length+"頭";let list=horses.map((h,i)=>({...h,index:i})).filter(h=>h.name.toLowerCase().includes(q));$("horseList").innerHTML=list.map(h=>`<button class="horse-tile" data-open="${h.index}">${h.photo?`<img src="${h.photo}">`:`<div style="height:118px;display:grid;place-items:center;color:#718477;font-size:34px">♞</div>`}<div class="tile-info"><strong>${esc(h.name)}</strong><span class="muted">${esc(h.sex)}・${esc(h.coat)}</span><div class="rank">SPD ${h.ratings["スピード"]||"—"}</div></div></button>`).join("");$("empty").classList.toggle("hidden",list.length>0)}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function drawRanges(){ranges.sort((a,b)=>a.from-b.from);$("rangeList").innerHTML=ranges.map((r,i)=>`<div class="range-row"><div><label>開始</label><input type="number" data-rfrom="${i}" value="${r.from}"></div><div><label>終了</label><input type="number" data-rto="${i}" value="${r.to}"></div><div><label>評価</label><select data-rgrade="${i}">${gradeOptions(r.grade)}</select></div><button class="danger" data-rdel="${i}">×</button></div>`).join("");let parts=[];let cursor=800;ranges.forEach(r=>{if(r.from>cursor)parts.push({from:cursor,to:r.from,grade:"",gap:true});parts.push({...r,gap:false});cursor=Math.max(cursor,r.to)});if(cursor<4000)parts.push({from:cursor,to:4000,grade:"",gap:true});$("distanceChart").innerHTML=parts.filter(p=>p.to>p.from).map(p=>`<div class="segment" style="flex:${p.to-p.from};background:${p.gap?"#344139":"#397b5e"}">${p.grade||"—"}<span>${p.from}–${p.to}</span></div>`).join("")}
+function resetForm(){editing=null;ranges=[];photoData="";$("name").value="";$("sex").value="牡";$("coat").value="鹿毛";$("photo").value="";$("photoPreview").classList.add("hidden");setRatings({});$("formHeading").textContent="新しい競走馬を登録";$("saveHorse").textContent="図鑑に保存";drawRanges();show("formView")}
+function openForm(index=null){resetForm();if(index!==null){let h=horses[index];editing=index;$("name").value=h.name;$("sex").value=h.sex;$("coat").value=h.coat;setRatings(h.ratings);ranges=JSON.parse(JSON.stringify(h.ranges||[]));photoData=h.photo||"";if(photoData){$("photoPreview").src=photoData;$("photoPreview").classList.remove("hidden")}$("formHeading").textContent="競走馬の情報を編集";$("saveHorse").textContent="変更を保存";drawRanges()}show("formView")}
+function detail(i){let h=horses[i];$("detailView").innerHTML=`<button id="backList" class="ghost">← 一覧に戻る</button><div class="card">${h.photo?`<img class="detail-photo" src="${h.photo}">`:`<div style="height:120px;display:grid;place-items:center;font-size:48px;color:#718477">♞</div>`}<h2 style="font-size:25px;margin-bottom:3px">${esc(h.name)}</h2><span class="pill">${esc(h.sex)}</span><span class="pill">${esc(h.coat)}</span><div class="between" style="margin-top:14px"><h3>馬場適性</h3><button id="editHorse" class="ghost">編集</button></div><div class="grid">${surfaces.map(k=>`<div class="between"><span>${k}</span><b class="rank">${h.ratings[k]||"—"}</b></div>`).join("")}</div><h3 style="margin-top:20px">距離適性</h3><div class="distance-chart">${(h.ranges||[]).map(r=>`<div class="segment" style="flex:${r.to-r.from}">${r.grade}<span>${r.from}–${r.to}</span></div>`).join("")}</div><div class="axis"><span>区間幅は距離に比例</span></div><h3 style="margin-top:20px">能力値</h3>${abilities.map(k=>`<div class="stat"><span>${k}</span><div class="bar"><i style="width:${rankValue[h.ratings[k]]/9*100}%"></i></div><b class="rank">${h.ratings[k]||"—"}</b></div>`).join("")}<button id="deleteHorse" class="danger ghost" style="width:100%;margin-top:18px">この馬を削除</button></div>`;show("detailView");$("backList").onclick=()=>{show("bookView");renderList()};$("editHorse").onclick=()=>openForm(i);$("deleteHorse").onclick=()=>{if(confirm("この競走馬を削除しますか？")){horses.splice(i,1);persist();show("bookView");renderList()}}}
+$("tabBook").onclick=()=>{show("bookView");renderList()};$("tabAdd").onclick=()=>openForm();$("cancelForm").onclick=()=>{show("bookView");renderList()};
+$("search").oninput=renderList;
+$("addRange").onclick=()=>{let a=Number($("rangeFrom").value),b=Number($("rangeTo").value);if(a<800||b>4000||a>=b){alert("800〜4000mの範囲で、開始距離を終了距離より小さくしてください。");return}if(ranges.some(r=>a<r.to&&b>r.from)){alert("既存の区間と重なっています。");return}ranges.push({from:a,to:b,grade:$("rangeGrade").value});$("rangeFrom").value=b;$("rangeTo").value=Math.min(4000,b+400);drawRanges()};
+$("rangeList").addEventListener("change",e=>{let i=e.target.dataset.rfrom??e.target.dataset.rto??e.target.dataset.rgrade;if(i===undefined)return;let n=Number(i);if(e.target.dataset.rfrom!==undefined)ranges[n].from=Number(e.target.value);if(e.target.dataset.rto!==undefined)ranges[n].to=Number(e.target.value);if(e.target.dataset.rgrade!==undefined)ranges[n].grade=e.target.value;drawRanges()});
+$("rangeList").addEventListener("click",e=>{let i=e.target.dataset.rdel;if(i!==undefined){ranges.splice(Number(i),1);drawRanges()}});
+$("photo").onchange=e=>{let f=e.target.files[0];if(!f)return;if(f.size>3*1024*1024){alert("写真は3MB以下にしてください。");e.target.value="";return}let r=new FileReader();r.onload=()=>{photoData=r.result;$("photoPreview").src=photoData;$("photoPreview").classList.remove("hidden")};r.readAsDataURL(f)};
+$("saveHorse").onclick=()=>{let name=$("name").value.trim();if(!name){alert("馬名を入力してください。");return}let h={name,sex:$("sex").value,coat:$("coat").value,ranges,ratings:ratingsFromForm(),photo:photoData};if(editing===null)horses.push(h);else horses[editing]=h;persist();show("bookView");renderList()};
+$("horseList").addEventListener("click",e=>{let b=e.target.closest("[data-open]");if(b)detail(Number(b.dataset.open))});
+if("serviceWorker" in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
+renderList();
+</script>
+</body></html>
